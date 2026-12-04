@@ -65,9 +65,26 @@ Talon's request from before the hold is overwritten and is never resumed at the 
   with no requirements, or a subsystem's own `periodic()`. Keep motor output in commands that
   require their subsystem.
 
+## SystemCore (WPILib 2027)
+
+`talos-battery-systemcore.json` is the same library for SystemCore robots (WPILib 2027 alpha-6,
+AdvantageKit 27, Phoenix 6 26.50, CommandsV2), built from `systemcore/`. Differences:
+
+- The battery is picked in the **2027 Driver Station's op-mode list** ("Teleop · B01" … "Teleop · Not a
+  battery test"), not in Elastic. A selection the Driver Station restores when it connects is not a
+  pick until it is changed.
+- The energy logger is `EnergyMonitor`, plus `BatteryVoltageShim` (feeds the pack voltage to the HAL
+  on a converter-fed SystemCore) and `SimEnergySource` (simulation).
+- Construct `BatteryGate` in the Robot constructor after the subsystems (the op-mode list is
+  published there, before code-ready), and call `batteryGate.periodic()` in `robotPeriodic()` after
+  `EnergyMonitor.periodic()` and before the scheduler.
+
+Build it with JDK 25: `cd systemcore && ./gradlew build publish`.
+
 ## Publish a new version
 
-1. Bump `version` in `build.gradle` and in `talos-battery.json` (both places in the json).
+1. Bump `version` in `build.gradle` and in `talos-battery.json` (both places in the json), or in
+   `systemcore/build.gradle` and `talos-battery-systemcore.json`.
 2. `./gradlew build publish`. This writes the maven layout into `repo/`.
 3. Commit `repo/` and the json, push to `main`. CI checks that the json, the build and `repo/` agree.
 

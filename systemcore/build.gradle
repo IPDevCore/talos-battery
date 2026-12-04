@@ -1,0 +1,70 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+// SystemCore (WPILib 2027) build of talos-battery. Bump together with "version" in
+// talos-battery-systemcore.json, then ./gradlew publish and commit ../repo/.
+group = 'team6941'
+version = '0.1.0'
+
+def wpilibVersion = '2027.0.0-alpha-6'
+def akitVersion = '27.0.0-alpha-4'
+def phoenix6Version = '26.50.0-alpha-1'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/release-2027/' }
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/development-2027/' }
+    maven { url = 'https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/' }
+    maven { url = 'https://maven.ctr-electronics.com/release/' }
+}
+
+// The robot project brings WPILib, CommandsV2, AdvantageKit and Phoenix 6 (the json requires the
+// vendordeps), so they are compile-only here and left out of the published pom.
+def provided = [
+    "org.wpilib.wpilibj:wpilibj-java:${wpilibVersion}",
+    "org.wpilib.commandsv2:commandsv2-java:${wpilibVersion}",
+    "org.wpilib.ntcore:ntcore-java:${wpilibVersion}",
+    "org.wpilib.hal:hal-java:${wpilibVersion}",
+    "org.wpilib.wpiutil:wpiutil-java:${wpilibVersion}",
+    "org.wpilib.wpiunits:wpiunits-java:${wpilibVersion}",
+    "org.wpilib.wpimath:wpimath-java:${wpilibVersion}",
+    "org.wpilib.datalog:datalog-java:${wpilibVersion}",
+    "org.wpilib:annotations-java:${wpilibVersion}",
+    "org.littletonrobotics.akit:akit-java:${akitVersion}",
+    "com.ctre.phoenix6:wpiapi-java:${phoenix6Version}",
+    "us.hebi.quickbuf:quickbuf-runtime:1.4",
+]
+
+dependencies {
+    provided.each { compileOnly it; testImplementation it }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            artifactId = 'talos-battery-systemcore'
+            from components.java
+        }
+    }
+    // The same maven layout as the roboRIO build, one directory up, served by raw.githubusercontent.com.
+    repositories {
+        maven {
+            name = 'repo'
+            url = layout.projectDirectory.dir('../repo')
+        }
+    }
+}

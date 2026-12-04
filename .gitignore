@@ -3,3 +3,5 @@ build/
 .idea/
 .vscode/
 *.class
+systemcore/.gradle/
+systemcore/build/
