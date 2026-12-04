@@ -2,7 +2,7 @@
   "fileName": "talos-battery-systemcore.json",
   "name": "talos-battery-systemcore",
   "version": "0.1.0",
-  "frcYear": "2027",
+  "wpilibYear": "2027_alpha5",
   "uuid": "8461a446-6398-46ff-9d0b-e47ab3422f9a",
   "mavenUrls": [
     "https://raw.githubusercontent.com/IPDevCore/talos-battery/main/repo"
