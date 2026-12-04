@@ -1,0 +1,34 @@
+{
+  "fileName": "talos-battery.json",
+  "name": "talos-battery",
+  "version": "0.1.0",
+  "frcYear": "2026",
+  "uuid": "95a58812-8dcc-4575-92cb-4cb232751e51",
+  "mavenUrls": [
+    "https://raw.githubusercontent.com/IPDevCore/talos-battery/main/repo"
+  ],
+  "jsonUrl": "https://raw.githubusercontent.com/IPDevCore/talos-battery/main/talos-battery.json",
+  "javaDependencies": [
+    {
+      "groupId": "team6941",
+      "artifactId": "talos-battery",
+      "version": "0.1.0"
+    }
+  ],
+  "jniDependencies": [],
+  "cppDependencies": [],
+  "requires": [
+    {
+      "uuid": "d820cc26-74e3-11ec-90d6-0242ac120003",
+      "errorMessage": "talos-battery needs AdvantageKit. Add it from the WPILib vendor dependencies.",
+      "offlineFileName": "AdvantageKit.json",
+      "onlineUrl": "https://github.com/Mechanical-Advantage/AdvantageKit/releases/latest/download/AdvantageKit.json"
+    },
+    {
+      "uuid": "e995de00-2c64-4df5-8831-c1441420ff19",
+      "errorMessage": "talos-battery needs Phoenix 6. Add it from the WPILib vendor dependencies.",
+      "offlineFileName": "Phoenix6-frc2026-latest.json",
+      "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2026-latest.json"
+    }
+  ]
+}

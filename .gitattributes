@@ -1,0 +1,4 @@
+# Published artifacts: byte-exact, or their checksums stop matching.
+repo/** -text
+gradlew text eol=lf
+*.bat text eol=crlf
