@@ -47,8 +47,10 @@ import org.wpilib.networktables.Topic;
  *       {@code autonomousInit()/teleopInit()} schedule their commands. Whether an enable is held
  *       is decided at that enable and kept until disable. A held enable raises an Alert and a
  *       Driver Station warning.
- *   <li>A Driver Station without op-mode support (the HAL then publishes {@value
- *       #DASHBOARD_OPMODE_TOPIC}) can make no pick, so off the field every enable is held.
+ *   <li>A Driver Station without op-mode support selects no battery op mode, so off the field
+ *       every enable is held. (The HAL's dashboard op-mode chooser, {@value
+ *       #DASHBOARD_OPMODE_TOPIC}, is no sign of one: alpha-6 publishes it with the 2027 Driver
+ *       Station too. It is logged as {@code DashboardOpModes} and not used.)
  * </ul>
  *
  * <p>The rest voltage is {@link EnergyMonitor#packVolts()} (the max TalonFX supply voltage, the
@@ -68,7 +70,7 @@ import org.wpilib.networktables.Topic;
  * EnergyMonitor#periodic()} has a pack voltage.
  */
 public final class BatteryGate {
-    /** Published by the HAL only when a Driver Station without op-mode support has connected. */
+    /** The HAL's dashboard op-mode chooser. Logged only: it exists with the 2027 Driver Station too. */
     static final String DASHBOARD_OPMODE_TOPIC = "/SmartDashboard/Teleop OpMode/.type";
 
     /** Disabled samples averaged into the rest voltage: 0.5 s at 50 Hz. */
@@ -281,7 +283,10 @@ public final class BatteryGate {
                 RobotState.isEnabled(),
                 inputs.fmsUncached || RobotState.isFMSAttached(),
                 RobotState.isDSAttached(),
-                !inputs.dashboardOpModes,
+                // Op-mode support is not inferred from the dashboard chooser topic: on 9996 with
+                // the 2027 Driver Station (2026-12-07) it existed while the DS selected
+                // "Teleop · B07", and every pick was refused.
+                true,
                 RobotState.getOpModeId(),
                 restVolts,
                 restCount >= REST_SAMPLES);

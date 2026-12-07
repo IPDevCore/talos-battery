@@ -1,7 +1,7 @@
 {
   "fileName": "talos-battery-systemcore.json",
   "name": "talos-battery-systemcore",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "wpilibYear": "2027_alpha5",
   "uuid": "8461a446-6398-46ff-9d0b-e47ab3422f9a",
   "mavenUrls": [
@@ -12,7 +12,7 @@
     {
       "groupId": "team6941",
       "artifactId": "talos-battery-systemcore",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "jniDependencies": [],

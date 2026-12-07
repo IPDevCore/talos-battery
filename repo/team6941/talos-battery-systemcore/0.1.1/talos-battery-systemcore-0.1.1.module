@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "team6941",
+    "module": "talos-battery-systemcore",
+    "version": "0.1.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.4.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "talos-battery-systemcore-0.1.1.jar",
+          "url": "talos-battery-systemcore-0.1.1.jar",
+          "size": 32529,
+          "sha512": "e3416e96a28824c0a01760c408b19ad1f01250900b433918a1ac09d32b7ba4bf044f0484d790d7826f33056ca56a4425d7cbf769fca268b79218235e6cd6c13c",
+          "sha256": "46903e00c1b1235e1125e973aacd6ef89460a480b6d76b85f6ccd2d8eb89780d",
+          "sha1": "75c08da02681d048725a01b075f60903ebfba88c",
+          "md5": "1f5698000bc0acc258139f7160595fc8"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "talos-battery-systemcore-0.1.1.jar",
+          "url": "talos-battery-systemcore-0.1.1.jar",
+          "size": 32529,
+          "sha512": "e3416e96a28824c0a01760c408b19ad1f01250900b433918a1ac09d32b7ba4bf044f0484d790d7826f33056ca56a4425d7cbf769fca268b79218235e6cd6c13c",
+          "sha256": "46903e00c1b1235e1125e973aacd6ef89460a480b6d76b85f6ccd2d8eb89780d",
+          "sha1": "75c08da02681d048725a01b075f60903ebfba88c",
+          "md5": "1f5698000bc0acc258139f7160595fc8"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "talos-battery-systemcore-0.1.1-sources.jar",
+          "url": "talos-battery-systemcore-0.1.1-sources.jar",
+          "size": 23914,
+          "sha512": "553074988a4366f3e2a3f3379bb7e5c672582e8190e75c0a0010e4b2e3168bdc9fd7bf1b5bcbe170f22df88dc7b6358f156d3040c27feba5cd11cdae0327ffa1",
+          "sha256": "33db19c3c4024d10c09ac91d6f2cd35faeb3e33229965566494c2a2c19a41558",
+          "sha1": "953ac2b3728b28f07c9c019af19f02641688cd0b",
+          "md5": "e62702424558f363a63c7b5452ddfdbf"
+        }
+      ]
+    }
+  ]
+}
