@@ -1,7 +1,7 @@
 {
   "fileName": "talos-battery.json",
   "name": "talos-battery",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "frcYear": "2026",
   "uuid": "95a58812-8dcc-4575-92cb-4cb232751e51",
   "mavenUrls": [
@@ -12,7 +12,7 @@
     {
       "groupId": "team6941",
       "artifactId": "talos-battery",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ],
   "jniDependencies": [],

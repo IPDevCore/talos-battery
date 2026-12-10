@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "team6941",
+    "module": "talos-battery",
+    "version": "0.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.11"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "talos-battery-0.2.0.jar",
+          "url": "talos-battery-0.2.0.jar",
+          "size": 28717,
+          "sha512": "6c1ac966c9660205e87ee708a14068743dfaccc5e0db8e80199225f60b2e4f644c1d6dbdebf38bfebf01fa5cf187c5a8517cb2de830ceb7d3c5c2d742acc6a53",
+          "sha256": "5041816c1cbb019532fb5ce1d73fa6036b22d9ee6613f96261f42f327574fd64",
+          "sha1": "6bfe88c70849a3805bbc9de054ef4b4e7194dbe8",
+          "md5": "ecf2aa931369818c13f7defdba3ca65c"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "talos-battery-0.2.0.jar",
+          "url": "talos-battery-0.2.0.jar",
+          "size": 28717,
+          "sha512": "6c1ac966c9660205e87ee708a14068743dfaccc5e0db8e80199225f60b2e4f644c1d6dbdebf38bfebf01fa5cf187c5a8517cb2de830ceb7d3c5c2d742acc6a53",
+          "sha256": "5041816c1cbb019532fb5ce1d73fa6036b22d9ee6613f96261f42f327574fd64",
+          "sha1": "6bfe88c70849a3805bbc9de054ef4b4e7194dbe8",
+          "md5": "ecf2aa931369818c13f7defdba3ca65c"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "talos-battery-0.2.0-sources.jar",
+          "url": "talos-battery-0.2.0-sources.jar",
+          "size": 18992,
+          "sha512": "ab1295d9a14259d95551e5425bff18b9a3f10e0bb66168da9c9b66b92f471fdab07db32e24a2cbda9d7682ed4f3845e7a029e7f24c94524729859e17786f0977",
+          "sha256": "f31e2ac70b04a0e60cf6c551ba2a74f0aec12aa979eb650f67999e45b89b55db",
+          "sha1": "0f01a4923774f55cc6de730ff6e9cb40e3281c82",
+          "md5": "20eb8e04989b555ec652ec438907b7a0"
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,10 @@
 package team6941.battery;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.controls.StrictFollower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
@@ -44,6 +48,8 @@ public final class BatteryLogger {
 
   private static final Object lock = new Object();
   private static final List<Channel> channels = new ArrayList<>();
+  private static final List<TalonFX> talons = new ArrayList<>();
+  private static final NeutralOut neutral = new NeutralOut();
   private static final Map<String, List<BaseStatusSignal>> signalsByBus = new LinkedHashMap<>();
 
   // One {timestamp, vBus, iTotal} triple per entry so a dropped sample drops all three together.
@@ -148,6 +154,7 @@ public final class BatteryLogger {
             name, supplyVolts.clone(), supplyAmps.clone(), velocity.clone(), position.clone());
     synchronized (lock) {
       channels.add(channel);
+      talons.add(motor);
       // refreshAll rejects signals from mixed buses, so keep one array per bus.
       signalsByBus
           .computeIfAbsent(motor.getNetwork().getName(), k -> new ArrayList<>())
@@ -155,6 +162,36 @@ public final class BatteryLogger {
               List.of(
                   channel.voltsSignal, channel.ampsSignal, channel.velSignal, channel.posSignal));
       rebuildSnapshots();
+    }
+  }
+
+  /**
+   * Sends {@link NeutralOut} to every registered Talon that is not following another, so its last
+   * request is not resumed at the next enable. A follower is left alone: it keeps its Follower
+   * binding and mirrors a leader that is itself neutral. Main thread only. Returns how many were
+   * sent neutral.
+   */
+  public static int neutralRegistered() {
+    List<TalonFX> copy;
+    synchronized (lock) {
+      copy = List.copyOf(talons);
+    }
+    int sent = 0;
+    for (TalonFX talon : copy) {
+      ControlRequest applied = talon.getAppliedControl();
+      if (applied instanceof Follower || applied instanceof StrictFollower) {
+        continue;
+      }
+      talon.setControl(neutral);
+      sent++;
+    }
+    return sent;
+  }
+
+  /** Number of registered Talons. */
+  public static int registeredTalons() {
+    synchronized (lock) {
+      return talons.size();
     }
   }
 

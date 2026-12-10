@@ -5,7 +5,7 @@ plugins {
 
 // Bump together with "version" in talos-battery.json, then ./gradlew publish and commit repo/.
 group = 'team6941'
-version = '0.1.0'
+version = '0.2.0'
 
 def wpilibVersion = '2026.2.1'
 def akitVersion = '26.0.2'

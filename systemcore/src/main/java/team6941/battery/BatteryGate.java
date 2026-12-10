@@ -6,9 +6,15 @@
 
 package team6941.battery;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.LogTable;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
@@ -64,10 +70,10 @@ import org.wpilib.networktables.Topic;
  * <p>What it does not stop: code that sets a motor outside a command that requires its subsystem
  * (a command with no requirements, a subsystem's own {@code periodic()}).
  *
- * <p>Wiring, in a {@code LoggedRobot} constructor: after the subsystems exist and before the robot
- * loop starts (the op-mode list must be published before code-ready). Call {@link #periodic()} in
- * {@code robotPeriodic()} before {@code CommandScheduler.getInstance().run()}, after {@link
- * EnergyMonitor#periodic()} has a pack voltage.
+ * <p>Wiring: extend {@link GatedLoggedRobot} instead of {@code LoggedRobot}, which publishes the
+ * op-mode list, builds the gate and runs it every loop. By hand instead: construct it in the robot
+ * constructor after the subsystems exist (the op-mode list must be published before code-ready)
+ * and call {@link #periodic()} in {@code robotPeriodic()} before the scheduler runs.
  */
 public final class BatteryGate {
     /** The HAL's dashboard op-mode chooser. Logged only: it exists with the 2027 Driver Station too. */
@@ -89,7 +95,10 @@ public final class BatteryGate {
     private final Inputs inputs = new Inputs();
     private final ControlWord word = new ControlWord();
     private final Topic dashboardOpModeTopic;
-    private final Command hold;
+    private final Runnable stop;
+    private final Supplier<? extends Collection<Subsystem>> requirements;
+    private Command hold;
+    private Set<Subsystem> holdRequirements = Set.of();
 
     private final double[] restRing = new double[REST_SAMPLES];
     private int restCount = 0;
@@ -119,20 +128,37 @@ public final class BatteryGate {
 
     public BatteryGate(
             List<String> packs, PackStore store, Runnable stopAll, Subsystem... subsystems) {
-        this.replay = Logger.hasReplaySource();
-        this.store = store;
-        Objects.requireNonNull(stopAll, "stopAll");
+        this(packs, store, stopAll, fixed(subsystems));
         if (subsystems.length == 0) {
             throw new IllegalArgumentException("BatteryGate needs the robot's subsystems to hold");
         }
-        hold =
-                Commands.run(stopAll, subsystems)
-                        .ignoringDisable(true)
-                        .withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming)
-                        .withName("BatteryGate hold");
+    }
 
+    /**
+     * @param stop stops the motors; called each loop while held
+     * @param requirements the subsystems to hold, read again each loop (a subsystem registered
+     *     later is held from then on), for example {@link #registeredSubsystems()}
+     */
+    public BatteryGate(
+            List<String> packs,
+            PackStore store,
+            Runnable stop,
+            Supplier<? extends Collection<Subsystem>> requirements) {
         // Before code-ready, so the Driver Station's first list is the whole, final list.
-        opModes = new BatteryOpModeList(packs, !replay);
+        this(new BatteryOpModeList(packs, !Logger.hasReplaySource()), store, stop, requirements);
+    }
+
+    /** With an op-mode list already published (by {@link GatedLoggedRobot}, before code-ready). */
+    BatteryGate(
+            BatteryOpModeList opModes,
+            PackStore store,
+            Runnable stop,
+            Supplier<? extends Collection<Subsystem>> requirements) {
+        this.replay = Logger.hasReplaySource();
+        this.store = store;
+        this.stop = Objects.requireNonNull(stop, "stop");
+        this.requirements = Objects.requireNonNull(requirements, "requirements");
+        this.opModes = opModes;
 
         if (replay) {
             dashboardOpModeTopic = null;
@@ -226,15 +252,57 @@ public final class BatteryGate {
 
     /** Whether the hold command owns the subsystems now. */
     public boolean holding() {
-        return hold.isScheduled();
+        return hold != null && hold.isScheduled();
+    }
+
+    /**
+     * Every subsystem registered with the command scheduler: what a {@code SubsystemBase} does
+     * when it is built. Read from the scheduler's private map, the one place WPILib keeps them;
+     * empty if that ever fails.
+     */
+    public static Collection<Subsystem> registeredSubsystems() {
+        try {
+            Field field = CommandScheduler.class.getDeclaredField("m_subsystems");
+            field.setAccessible(true);
+            return List.copyOf(((Map<?, ?>) field.get(CommandScheduler.getInstance())).keySet())
+                    .stream()
+                    .map(Subsystem.class::cast)
+                    .toList();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    private static Supplier<Collection<Subsystem>> fixed(Subsystem... subsystems) {
+        List<Subsystem> list = List.of(subsystems);
+        return () -> list;
     }
 
     private void applyHold() {
         boolean want = logic.holdCommands();
-        if (want && !hold.isScheduled()) {
-            CommandScheduler.getInstance().schedule(hold);
-        } else if (!want && hold.isScheduled()) {
+        if (!want) {
+            if (holding()) {
+                hold.cancel();
+            }
+            return;
+        }
+        Set<Subsystem> now = new LinkedHashSet<>(requirements.get());
+        if (holding() && now.equals(holdRequirements)) {
+            return;
+        }
+        // A new subsystem appeared (or none was scheduled): hold with the full set from now on.
+        if (holding()) {
             hold.cancel();
+        }
+        holdRequirements = Set.copyOf(now);
+        hold =
+                Commands.run(stop, now.toArray(Subsystem[]::new))
+                        .ignoringDisable(true)
+                        .withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming)
+                        .withName("BatteryGate hold");
+        CommandScheduler.getInstance().schedule(hold);
+        if (now.isEmpty()) {
+            print("no subsystem is registered: the hold stops the motors but cannot keep commands out");
         }
     }
 
@@ -313,7 +381,8 @@ public final class BatteryGate {
         Logger.recordOutput("BatteryGate/Choice", nullToEmpty(logic.choice()));
         Logger.recordOutput("BatteryGate/PendingChoice", nullToEmpty(logic.pendingChoice()));
         Logger.recordOutput("BatteryGate/FmsSeen", logic.fmsSeen());
-        Logger.recordOutput("BatteryGate/Holding", hold.isScheduled());
+        Logger.recordOutput("BatteryGate/Holding", holding());
+        Logger.recordOutput("BatteryGate/HeldSubsystems", holding() ? holdRequirements.size() : 0);
 
         boolean disabled = !RobotState.isEnabled();
         boolean blocked = logic.gateBlocked();
